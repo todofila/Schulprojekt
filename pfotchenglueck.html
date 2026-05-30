@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PfötchenGlück – Tiervermittlung</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, serif; background: #F2EDE4; color: #1E1A14; }
+input, textarea, button { font-family: Georgia, serif; cursor: pointer; }
+
+/* Layout */
+.app { min-height: 100vh; }
+header { background: linear-gradient(90deg, #1A2E1A 0%, #2D4A2D 100%); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.35); }
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+.logo-btn { background: none; border: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 0; color: #F5E6C8; font-size: 1.1rem; font-weight: bold; letter-spacing: 0.03em; }
+nav { display: flex; gap: 0.2rem; flex-wrap: wrap; }
+.nav-btn { border: none; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.82rem; transition: all 0.2s; }
+.nav-btn.aktiv { background: #D4A843; color: #1A2E1A; font-weight: bold; }
+.nav-btn.inaktiv { background: transparent; color: #C8D5C8; }
+.nav-btn.inaktiv:hover { background: rgba(255,255,255,0.1); }
+main { padding-bottom: 3rem; }
+
+/* Startseite */
+.start { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(150deg,#1A2E1A 0%,#2D5A3D 40%,#4A7C5A 70%,#D4A843 100%); padding: 2rem; text-align: center; }
+.start-logo { font-size: 5.5rem; margin-bottom: 0.75rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); }
+.start h1 { font-size: clamp(2.2rem,8vw,4.2rem); color: #F5E6C8; margin: 0 0 0.6rem; line-height: 1.1; letter-spacing: -0.01em; }
+.start-sub { color: #A8C8B0; font-size: 1.05rem; max-width: 440px; margin: 0 auto 3rem; line-height: 1.8; }
+.menu-liste { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; max-width: 320px; }
+.menu-btn { background: rgba(255,255,255,0.08); color: #F0E8D0; border: 1.5px solid rgba(255,255,255,0.18); padding: 0.95rem 1.6rem; border-radius: 14px; font-size: 1rem; text-align: left; transition: all 0.25s; backdrop-filter: blur(4px); }
+.menu-btn:hover { background: rgba(212,168,67,0.25); border-color: #D4A843; color: #F5E6C8; transform: translateX(4px); }
+.credit { color: rgba(255,255,255,0.25); font-size: 0.72rem; margin-top: 2.5rem; }
+
+/* Seiten */
+.seite       { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.5rem; }
+.seite-schmal{ max-width: 780px;  margin: 0 auto; padding: 1.5rem 1.5rem; }
+.seite-mittel{ max-width: 980px;  margin: 0 auto; padding: 1.5rem 1.5rem; }
+h2.titel { font-size: 1.9rem; margin: 0 0 0.3rem; color: #1A2E1A; }
+.untertitel { color: #7A6E5F; margin-bottom: 1.4rem; line-height: 1.6; }
+
+/* Tier-Grid */
+.tier-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(195px,1fr)); gap: 1.1rem; }
+.tier-karte { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 3px 14px rgba(0,0,0,0.09); transition: transform 0.22s, box-shadow 0.22s; }
+.tier-karte:hover { transform: translateY(-5px); box-shadow: 0 14px 36px rgba(0,0,0,0.15); }
+.tier-emoji-box { display: flex; align-items: center; justify-content: center; font-size: 5rem; height: 135px; position: relative; }
+.tier-info { padding: 0.9rem; cursor: pointer; }
+.tier-name { font-weight: bold; font-size: 1.02rem; color: #1A2E1A; }
+.tier-rasse { color: #7A6E5F; font-size: 0.78rem; margin-top: 0.1rem; }
+.tier-ort { color: #3D6B4F; font-size: 0.78rem; margin-top: 0.25rem; }
+.tier-land { font-size: 0.72rem; color: #9A8E7F; margin-top: 0.1rem; }
+.tier-btn-wrap { padding: 0 0.9rem 0.9rem; }
+
+/* Buttons */
+.btn-gruen       { background: #3D6B4F; color: white; border: none; border-radius: 9px; padding: 0.48rem; font-size: 0.8rem; font-weight: bold; width: 100%; transition: background 0.2s; }
+.btn-gruen:hover { background: #2D5A3D; }
+.btn-gruen-gross { background: #3D6B4F; color: white; border: none; border-radius: 12px; padding: 1rem; font-size: 1.05rem; font-weight: bold; width: 100%; transition: background 0.2s; }
+.btn-gruen-gross:hover { background: #2D5A3D; }
+.btn-gruen-klein { background: #3D6B4F; color: white; border: none; border-radius: 7px; padding: 0.32rem 0.85rem; font-size: 0.76rem; font-weight: bold; transition: background 0.2s; }
+.btn-herz        { background: white; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2); position: absolute; top: 0.5rem; right: 0.5rem; }
+.btn-herz-gross  { background: white; border: none; border-radius: 50%; width: 46px; height: 46px; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); position: absolute; top: 1rem; right: 1rem; }
+.btn-filter { border-radius: 25px; padding: 0.42rem 1.05rem; font-size: 0.83rem; transition: all 0.18s; white-space: nowrap; }
+.btn-filter.aktiv   { background: #3D6B4F; color: white; border: 2px solid #3D6B4F; font-weight: bold; }
+.btn-filter.inaktiv { background: transparent; color: #1E1A14; border: 2px solid #D0C8BC; }
+.btn-filter.inaktiv:hover { border-color: #3D6B4F; color: #3D6B4F; }
+.btn-zurueck  { background: none; border: none; color: #3D6B4F; font-size: 0.95rem; margin-bottom: 1rem; display: block; }
+.btn-absenden { background: #3D6B4F; color: white; border: none; padding: 0.65rem 1.4rem; border-radius: 10px; font-size: 0.9rem; font-weight: bold; }
+
+/* Filter */
+.filter-leiste { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.such-wrap  { position: relative; margin-bottom: 1rem; max-width: 420px; }
+.such-input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.6rem; border: 2px solid #D0C8BC; border-radius: 50px; font-size: 0.9rem; outline: none; background: white; box-sizing: border-box; transition: border-color 0.2s; }
+.such-input:focus { border-color: #3D6B4F; }
+.such-icon  { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+/* Detail */
+.detail-karte { background: white; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 50px rgba(0,0,0,0.13); }
+.detail-emoji { display: flex; align-items: center; justify-content: center; font-size: 8rem; height: 220px; position: relative; }
+.detail-body  { padding: 1.8rem; }
+.detail-grid  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-bottom: 1.3rem; }
+.detail-box   { background: #F2EDE4; border-radius: 10px; padding: 0.75rem; text-align: center; }
+.detail-box-label { font-size: 0.68rem; color: #7A6E5F; text-transform: uppercase; letter-spacing: 0.09em; }
+.detail-box-val   { font-weight: bold; margin-top: 0.2rem; color: #1A2E1A; }
+.tier-geschichte { color: #3A3028; line-height: 1.85; margin-bottom: 1.5rem; font-size: 0.95rem; }
+.tier-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+.tier-tag  { background: #E4F0E8; color: #2D5A3D; padding: 0.25rem 0.7rem; border-radius: 20px; font-size: 0.76rem; font-weight: bold; }
+
+/* Tierheime */
+.th-outer { display: grid; grid-template-columns: 230px 1fr; gap: 1.8rem; }
+.th-liste  { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 3px 14px rgba(0,0,0,0.08); height: fit-content; }
+.th-land-header { padding: 0.55rem 1rem; font-size: 0.72rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.1em; color: white; }
+.th-item { padding: 0.8rem 1rem; cursor: pointer; border-bottom: 1px solid #F0EAE0; transition: all 0.15s; font-size: 0.88rem; }
+.th-item.aktiv   { border-left: 4px solid #3D6B4F; background: #EAF4EC; font-weight: bold; color: #3D6B4F; }
+.th-item.inaktiv { border-left: 4px solid transparent; color: #1E1A14; }
+.th-item.inaktiv:hover { background: #F8F4EE; }
+.th-karte { background: white; border-radius: 15px; padding: 1.35rem; box-shadow: 0 3px 14px rgba(0,0,0,0.08); display: flex; gap: 1rem; align-items: flex-start; transition: transform 0.18s, box-shadow 0.18s; margin-bottom: 0.9rem; cursor: pointer; }
+.th-karte:hover { transform: translateX(5px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+.th-badge { padding: 0.15rem 0.65rem; border-radius: 12px; font-size: 0.76rem; font-weight: bold; }
+.th-detail-box { background: white; border-radius: 18px; padding: 2rem; box-shadow: 0 8px 35px rgba(0,0,0,0.1); }
+
+/* Forum */
+.forum-karte { background: white; border-radius: 15px; padding: 1.2rem 1.4rem; box-shadow: 0 3px 12px rgba(0,0,0,0.07); margin-bottom: 0.9rem; }
+.forum-cat   { padding: 0.15rem 0.55rem; border-radius: 8px; font-size: 0.71rem; font-weight: bold; }
+.frage-box   { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 3px 12px rgba(0,0,0,0.07); }
+.btn-herz-forum { background: none; border: none; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; gap: 0.1rem; }
+
+/* Notfälle */
+.notfall-karte  { background: white; border-radius: 16px; overflow: hidden; }
+.notfall-banner { color: white; padding: 0.55rem 1rem; font-weight: bold; font-size: 0.85rem; }
+.notfall-body   { padding: 1.1rem; }
+.notfall-grid   { display: grid; grid-template-columns: repeat(auto-fill,minmax(285px,1fr)); gap: 1.2rem; }
+.legende        { display: flex; gap: 0.8rem; margin-bottom: 1.3rem; flex-wrap: wrap; }
+.legende-item   { padding: 0.38rem 0.8rem; border-radius: 7px; font-size: 0.74rem; font-weight: bold; }
+
+/* Tierarten */
+.ta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+.ta-info { background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 5px 22px rgba(0,0,0,0.09); }
+.ta-emoji { display: flex; align-items: center; justify-content: center; font-size: 7rem; height: 190px; }
+.ta-body  { padding: 1.3rem; }
+.ta-tier  { background: white; border-radius: 13px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); display: flex; margin-bottom: 0.8rem; }
+.ta-tier-emoji { width: 88px; height: 82px; display: flex; align-items: center; justify-content: center; font-size: 3rem; flex-shrink: 0; }
+
+/* Kontaktmodal */
+.modal-bg   { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal      { background: white; border-radius: 22px; padding: 2.2rem; max-width: 450px; width: 100%; box-shadow: 0 24px 70px rgba(0,0,0,0.28); position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-close{ position: absolute; top: 1.1rem; right: 1.1rem; background: #F0EAE0; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 1.1rem; transition: background 0.2s; }
+.modal-close:hover { background: #E0D8CC; }
+.modal-tier-kopf  { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.6rem; }
+.modal-tier-emoji { width: 72px; height: 72px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 3rem; flex-shrink: 0; }
+.form-feld   { margin-bottom: 0.9rem; }
+.form-label  { font-size: 0.74rem; color: #3D6B4F; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.32rem; }
+.form-input  { width: 100%; padding: 0.78rem 1rem; border: 2px solid #D0C8BC; border-radius: 11px; font-size: 0.9rem; outline: none; background: white; box-sizing: border-box; font-family: Georgia, serif; transition: border-color 0.2s; }
+.form-input:focus { border-color: #3D6B4F; }
+.btn-senden  { background: #3D6B4F; color: white; border: none; padding: 0.9rem; border-radius: 13px; font-size: 1rem; font-weight: bold; width: 100%; transition: background 0.2s; }
+.btn-senden:hover { background: #2D5A3D; }
+.btn-senden.inaktiv { background: #ccc; cursor: not-allowed; }
+.form-hinweis{ font-size: 0.72rem; color: #7A6E5F; text-align: center; margin-top: 0.55rem; }
+.erfolg      { text-align: center; padding: 1.5rem 0; }
+
+/* Infos */
+.info-box  { background: #EAF5EC; border-radius: 13px; padding: 1.1rem; }
+.info-row  { display: flex; justify-content: space-between; padding: 0.42rem 0; border-bottom: 1px solid #E8E0D5; font-size: 0.85rem; }
+.mehr-item { background: #F2EDE4; border-radius: 9px; padding: 0.65rem 0.9rem; font-size: 0.84rem; color: #4A3B28; margin-bottom: 0.5rem; }
+
+/* Land-Badges */
+.land-de { background: #E8F0FF; color: #1A3A8A; }
+.land-at { background: #FFE8E8; color: #8A1A1A; }
+.land-ch { background: #FFEDE8; color: #8A3A1A; }
+.land-pl { background: #E8F5E8; color: #1A5A1A; }
+.land-header-de { background: #2A4A9A; }
+.land-header-at { background: #9A1A1A; }
+.land-header-ch { background: #9A2A1A; }
+.land-header-pl { background: #1A6A1A; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: #C5B99A; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================================================
+// DATEN – TIERHEIME
+// ============================================================
+var TIERHEIME = {
+  "Deutschland": {
+    farbe: "land-header-de", badge: "land-de",
+    flagge: "🇩🇪",
+    heime: {
+      "Rostock": [
+        { name:"Tierheim Rostock e.V.", adresse:"Blankenförder Str. 1, 18059 Rostock", tel:"0381 / 12345", tiere:52, info:"Das größte Tierheim in Mecklenburg-Vorpommern. Gegründet 1923 kümmert es sich um Hunde, Katzen, Kleintiere und Exoten. Es gibt einen Tierarzt vor Ort, ein Streichelgehege für Schulklassen und regelmäßige Adoptionsmessen. Freiwillige können sich jederzeit melden!" },
+        { name:"Tierschutzverein Rostock", adresse:"Güstrower Str. 90, 18059 Rostock", tel:"0381 / 67890", tiere:24, info:"Kleiner, liebevoll geführter Verein mit Schwerpunkt auf Katzenvermittlung und Katzenkastration. Das Team besteht fast ausschließlich aus Ehrenamtlichen. Besonders beliebt ist der offene Besucher-Nachmittag jeden Samstag." }
+      ],
+      "Berlin": [
+        { name:"Tierheim Berlin", adresse:"Hausvaterweg 39, 13057 Berlin", tel:"030 / 76888111", tiere:245, info:"Das größte Tierheim Europas! Auf 16 Hektar finden bis zu 1.300 Tiere gleichzeitig Schutz und Pflege. Neben Hunden und Katzen gibt es auch Pferde, Lamas, Ziegen und viele Exoten. Das Tierheim hat eine eigene Tierarztstation und ein riesiges Freigelände." },
+        { name:"Arche Noah Berlin", adresse:"Seestr. 83, 13347 Berlin", tel:"030 / 4554322", tiere:85, info:"Spezialisiert auf schwer vermittelbare Tiere: ältere Hunde, Katzen mit Behinderungen und scheue Tiere. Das Team arbeitet mit Tierpsychologen zusammen und bietet Adoptionsbegleitung für die ersten Monate." }
+      ],
+      "Hamburg": [
+        { name:"Tierheim Süderstraße", adresse:"Süderstraße 235, 20537 Hamburg", tel:"040 / 2111190", tiere:110, info:"Hamburgs traditionsreichstes Tierheim, direkt an der Elbe gelegen. Besonders bekannt für die Vermittlung von Straßenkatzen aus dem Ausland. Das Heim hat eine eigene Pflegestation für kranke Tiere und arbeitet mit mehreren Tierärzten zusammen." },
+        { name:"Tierschutzhaus Hamburg-Nord", adresse:"Ohechaussee 2, 22397 Hamburg", tel:"040 / 6076520", tiere:67, info:"Idyllisch im Grünen gelegen, spezialisiert auf Hunde aus dem Tierschutz. Alle Hunde werden vor der Vermittlung von einem Hundetrainer eingeschätzt. Es gibt Probespaziergänge und eine kostenlose Nachsorge-Hotline." }
+      ],
+      "München": [
+        { name:"Tierheim München", adresse:"Riemer Str. 270, 81829 München", tel:"089 / 921230", tiere:310, info:"Das modernste Tierheim Deutschlands mit klimatisierten Katzenzimmern, Hundeschwimmbad und einer eigenen Tierarztpraxis mit OP-Saal. Über 30.000 Besucher kommen jährlich. Besonders bekannt ist das Katzen-Café im Erdgeschoss." }
+      ],
+      "Leipzig": [
+        { name:"Tierheim Leipzig", adresse:"Roscherstraße 22, 04105 Leipzig", tel:"0341 / 9604930", tiere:89, info:"Mitten in der Stadt liegt dieses lebendige Tierheim. Es betreibt einen eigenen Online-Shop, dessen Erlöse direkt den Tieren zugutekommen. Jeden ersten Sonntag im Monat findet ein großer Flohmarkt auf dem Gelände statt." }
+      ],
+      "Frankfurt": [
+        { name:"Tierheim Frankfurt", adresse:"Wildtierweg 4, 60316 Frankfurt", tel:"069 / 212380", tiere:130, info:"Bekannt für seine innovative Vermittlungsarbeit: Tiere werden auf Social Media vorgestellt und können sogar per Video-Anruf kennengelernt werden. Besonders stolz ist das Heim auf seine Exoten-Auffangstation." }
+      ],
+      "Köln": [
+        { name:"Tierheim Köln-Dellbrück", adresse:"Zündorfer Weg 36, 51069 Köln", tel:"0221 / 680030", tiere:95, info:"Direkt am Rheinufer gelegen bietet dieses Heim ideale Bedingungen für Hunde mit täglichen Gruppenausläufen am Flussufer. Es gibt eine eigene Kleintier-Abteilung mit Meerschweinchen, Kaninchen und Vögeln." }
+      ],
+      "Stuttgart": [
+        { name:"Tierheim Stuttgart", adresse:"Haldenrainstr. 80, 70437 Stuttgart", tel:"0711 / 848780", tiere:78, info:"Hoch über Stuttgart gelegen mit herrlichem Blick über die Stadt. Das Heim ist bekannt für seine Fachkenntnis bei der Vermittlung von Seniortieren. Jeden Mittwoch gibt es einen kostenlosen Tierarzt-Sprechtag." }
+      ],
+      "Göttingen": [
+        { name:"Tierheim Göttingen", adresse:"Reinhäuser Landstr. 3, 37083 Göttingen", tel:"0551 / 45095", tiere:44, info:"Das freundlichste Tierheim Niedersachsens – so nennen es die Besucher. Das Team ist klein aber hochmotiviert. Besonders schön: der große Garten, in dem Kaninchen und Meerschweinchen frei herumlaufen." }
+      ]
+    }
+  },
+  "Österreich": {
+    farbe: "land-header-at", badge: "land-at",
+    flagge: "🇦🇹",
+    heime: {
+      "Wien": [
+        { name:"Wiener Tierschutzhaus", adresse:"Triester Str. 8, 1100 Wien", tel:"+43 1 / 699300", tiere:280, info:"Das Wiener Tierschutzhaus ist eine Institution in Österreich. Seit über 150 Jahren werden hier Tiere in Not aufgenommen. Es gibt ein eigenes Tierhotel für Urlaubszeiten, eine Tierpsychologin und einen modernen OP-Saal. Die Vermittlungsquote ist eine der besten Europas." },
+        { name:"Arche Wien", adresse:"Floridsdorfer Hauptstr. 48, 1210 Wien", tel:"+43 1 / 2714410", tiere:92, info:"Spezialisiert auf Katzen, besonders auf Straßenkatzen aus Wien und Umgebung. Das Team führt regelmäßige Kastrationsprojekte in der Stadt durch und betreut über 200 Katzenkolonien. Sehr engagiertes Ehrenamtsteam!" }
+      ],
+      "Graz": [
+        { name:"Tierheim Graz", adresse:"Hüttenbrennergasse 12, 8045 Graz", tel:"+43 316 / 691040", tiere:135, info:"Das größte Tierheim der Steiermark liegt am Stadtrand von Graz und hat einen riesigen Freiauslauf für Hunde. Es gibt regelmäßige Adoptionswochenenden und einen Kindergartenbesuchs-Service, bei dem Schulen das Heim kostenlos besuchen können." }
+      ],
+      "Salzburg": [
+        { name:"Salzburger Tierschutzverein", adresse:"Ignaz-Harrer-Str. 30, 5020 Salzburg", tel:"+43 662 / 8749730", tiere:68, info:"Mitten in der Mozartstadt kümmern sich leidenschaftliche Tierschützer um vierbeinge Seelen. Das Heim ist besonders bekannt für seinen Hunde-Rehabilitationsprogramm für traumatisierte Tiere aus dem Ausland." }
+      ]
+    }
+  },
+  "Schweiz": {
+    farbe: "land-header-ch", badge: "land-ch",
+    flagge: "🇨🇭",
+    heime: {
+      "Zürich": [
+        { name:"Zürcher Tierschutz", adresse:"Eugen-Huber-Str. 8, 8048 Zürich", tel:"+41 44 / 3611117", tiere:160, info:"Der Zürcher Tierschutz ist einer der ältesten Tierschutzvereine der Welt, gegründet 1867. Das moderne Tierheim verfügt über großzügige Einzelgehege, eine eigene Tierarztstation und ein Bildungszentrum für Kinder. Vermittlungen sind besonders sorgfältig – es gibt immer einen Hausbesuch." },
+        { name:"Tierheim Pfötli Zürich", adresse:"Katzenseestr. 55, 8052 Zürich", tel:"+41 44 / 3023535", tiere:74, info:"Kleines, feines Tierheim direkt am Katzensee. Trotz des kleinen Teams hat das Pfötli eine sehr hohe Vermittlungsquote. Es werden ausschließlich Tiere aus der Region aufgenommen, kein Transport aus dem Ausland." }
+      ],
+      "Bern": [
+        { name:"Tierheim Bern", adresse:"Tscharnergut 25, 3015 Bern", tel:"+41 31 / 9250808", tiere:88, info:"Das Hauptstadtheim mit Charme: altes Gebäude, aber modernste Tiermedizin. Bekannt für sein Katzen-Café, in dem man Kaffee trinken und gleichzeitig Katzen kennenlernen kann, die zur Adoption freistehen. Sehr empfehlenswert!" }
+      ],
+      "Basel": [
+        { name:"Tierschutz beider Basel", adresse:"Güterstr. 168, 4053 Basel", tel:"+41 61 / 3612266", tiere:55, info:"Direkt an der deutschen Grenze gelegen arbeitet dieses Heim eng mit deutschen Tierheimen zusammen. Besonders aktiv im Bereich Wildtierpflege – gefundene Igel, Vögel und Fledermäuse werden hier aufgepäppelt und wieder freigelassen." }
+      ]
+    }
+  },
+  "Polen": {
+    farbe: "land-header-pl", badge: "land-pl",
+    flagge: "🇵🇱",
+    heime: {
+      "Stettin": [
+        { name:"Schronisko dla Zwierząt Szczecin", adresse:"ul. Ku Słońcu 119, 71-080 Szczecin", tel:"+48 91 / 4629021", tiere:195, info:"Das größte Tierheim in Westpolen, nur 130 km von Rostock entfernt! Das Heim kämpft täglich für bessere Bedingungen und freut sich über internationale Adoptionen. Alle Tiere werden gechipt, kastriert und geimpft. Deutsch sprechende Mitarbeiter sind vorhanden." },
+        { name:"Fundacja Zwierzęta Szczecin", adresse:"ul. Gdańska 11, 70-660 Szczecin", tel:"+48 91 / 8123456", tiere:64, info:"Engagierte kleine Stiftung die sich besonders um Straßentiere in Stettin kümmert. Sie rettet Katzen aus schwierigen Situationen, pflegt sie auf und vermittelt sie auch nach Deutschland und in die Schweiz." }
+      ],
+      "Danzig": [
+        { name:"Schronisko Gdańsk", adresse:"ul. Przyrodników 14, 80-298 Gdańsk", tel:"+48 58 / 3026261", tiere:220, info:"An der Ostseeküste gelegen ist dieses Heim ein wichtiger Partner für internationale Tierschutzorganisationen. Es gibt hier viele wunderschöne Hunde und Katzen die auf ein Zuhause warten – auch grenzübergreifende Adoptionen sind möglich." }
+      ],
+      "Warschau": [
+        { name:"Schronisko Warszawa", adresse:"ul. Paluch 2, 02-147 Warszawa", tel:"+48 22 / 8686333", tiere:385, info:"Das größte Tierheim Polens mit über 1.000 Tieren in Spitzenzeiten. Das Heim hat eine moderne Tierklinik, einen eigenen Fahrdienst für Tiertransporte und vermittelt aktiv in andere europäische Länder. Mehrsprachiges Personal vorhanden." }
+      ]
+    }
+  }
+};
+
+// ============================================================
+// TIERARTEN
+// ============================================================
+var TIERARTEN = [
+  { art:"Hund", emoji:"🐕", farbe:"#E8B86D",
+    steckbrief:{"Lebenserwartung":"10–15 Jahre","Größe":"je nach Rasse","Futter":"Trocken-/Nassfutter","Auslauf":"mind. 2× täglich"},
+    grundinfos:"Hunde sind die treuesten Begleiter der Menschheit und wurden seit über 15.000 Jahren domestiziert. Sie brauchen täglich Bewegung, mentale Beschäftigung und soziale Interaktion. Kein anderes Haustier geht eine so enge emotionale Bindung mit Menschen ein.",
+    mehrInfos:["Regelmäßige Impfungen und Entwurmungen sind Pflicht.","Welpen brauchen bis zu 6 Monate intensives Training.","Hunde sollten nie mehr als 4 Stunden allein sein."],
+    tiere:[
+      { name:"Luna",    emoji:"🐕", rasse:"Labrador Mix",     alter:"2 J.",  ort:"Rostock",   land:"🇩🇪", schutz:"250 €", tags:["kinderlieb","verspielt","sozial"], beschreibung:"Luna kam als kleine Welpin ins Tierheim – jemand hatte sie einfach vor der Tür abgelegt. Seitdem hat sie das Herz des gesamten Teams erobert. Sie liebt lange Spaziergänge an der Ostsee, tollst mit jedem Hund und schläft am liebsten auf dem Sofa neben dir. Luna versteht schon 'Sitz', 'Platz' und 'Pfote'. Sie wäre perfekt für eine aktive Familie oder eine Person die gerne draußen ist." },
+      { name:"Benny",   emoji:"🐶", rasse:"Beagle",           alter:"1 J.",  ort:"Hamburg",   land:"🇩🇪", schutz:"300 €", tags:["neugierig","energisch","intelligent"], beschreibung:"Benny wurde aus einer Zuchtstätte gerettet, in der er nie wirklich artgerecht leben konnte. Er ist aufgeweckt wie ein kleiner Wirbelwind und hat eine unglaubliche Nase – er findet alles! Mit der richtigen Erziehung und viel Beschäftigung wird Benny ein fantastischer Begleiter. Ideal für Menschen die Nasenarbeit, Agility oder Wandern lieben." },
+      { name:"Rocky",   emoji:"🦮", rasse:"Schäferhund",      alter:"5 J.",  ort:"Frankfurt", land:"🇩🇪", schutz:"200 €", tags:["treu","ruhig","erfahren"], beschreibung:"Rocky war drei Jahre lang der treue Hund einer älteren Dame. Als sie ins Pflegeheim musste, kam er schweren Herzens ins Tierheim. Er ist absolut stubenrein, kennt alle Grundkommandos und liebt geregelte Tagesabläufe. Rocky ist kein Welpe mehr – aber er hat noch so viel Liebe zu geben. Er sucht einen ruhigen Haushalt, am besten ohne Kleinkinder." },
+      { name:"Daisy",   emoji:"🐕", rasse:"Golden Retriever", alter:"3 J.",  ort:"München",   land:"🇩🇪", schutz:"280 €", tags:["familienfreundlich","sanft","geduldig"], beschreibung:"Daisy ist ein Sonnenschein mit vier Pfoten. Sie kam nach einer Scheidung ins Heim, weil keiner der beiden Partner eine Wohnung mit Hund finden konnte. Daisy liebt Kinder, Katzen und sogar den Postboten. Sie ist vollständig ausgebildet, kennt über 20 Kommandos und ist ein echter Therapeut für die Seele." },
+      { name:"Max",     emoji:"🐕", rasse:"Mischling",        alter:"7 J.",  ort:"Wien",      land:"🇦🇹", schutz:"150 €", tags:["senior","gelassen","treu"], beschreibung:"Max ist ein echter Wiener – gemütlich, klug und mit viel Würde. Er wurde als Streuner in Wien gefunden und hat ein halbes Jahr gebraucht um wieder Vertrauen zu fassen. Heute ist er der Liebling aller Besucher. Max braucht kein Jogging – er liebt ausgedehnte Stadtspaziergänge und faule Sonntage." },
+      { name:"Bruno",   emoji:"🐕", rasse:"Dalmatiner Mix",   alter:"4 J.",  ort:"Zürich",    land:"🇨🇭", schutz:"220 €", tags:["aktiv","sozial","verspielt"], beschreibung:"Bruno wurde aus einem überfüllten Tierheim in Spanien gerettet und lebt seit einem Jahr im Zürcher Tierschutz. Er hat die langen Reisen gut überstanden und ist heute ein aufgeweckter, fröhlicher Kerl. Bruno liebt Schwimmen, braucht viel Auslauf und einen Garten wäre traumhaft für ihn." }
+    ]
+  },
+  { art:"Katze", emoji:"🐈", farbe:"#7EB8C9",
+    steckbrief:{"Lebenserwartung":"12–18 Jahre","Größe":"3–6 kg","Futter":"Nass- & Trockenfutter","Auslauf":"Innen- oder Freigänger"},
+    grundinfos:"Katzen sind faszinierende, unabhängige Tiere mit einem komplexen Sozialleben. Sie schlafen bis zu 16 Stunden täglich und sind in den Dämmerungs- und Nachtstunden besonders aktiv. Mit der richtigen Fürsorge werden sie echte Familienpartner.",
+    mehrInfos:["Kastration schützt vor vielen Krankheiten und Überpopulation.","Freigänger sollten gegen FeLV und Tollwut geimpft sein.","Katzen brauchen Rückzugsorte, Kratzbäume und Spielzeug."],
+    tiere:[
+      { name:"Milo",    emoji:"🐈", rasse:"Europ. Kurzhaar",  alter:"4 J.",  ort:"Berlin",    land:"🇩🇪", schutz:"150 €", tags:["verschmust","ruhig","Wohnungskatze"], beschreibung:"Milo saß drei Wochen lang auf einer Berliner Hinterhofmauer bevor ihn ein Nachbar ins Tierheim brachte. Keiner weiß wie er dorthin kam oder woher er stammt. Heute ist er ein echter Schmusekater: Er folgt einem durch die Wohnung, schläft auf dem Kissen neben dir und schnurrt so laut wie ein kleiner Traktor. Ideal für ruhige Haushalte." },
+      { name:"Stella",  emoji:"🐱", rasse:"Maine Coon Mix",   alter:"3 J.",  ort:"München",   land:"🇩🇪", schutz:"180 €", tags:["elegant","klug","neugierig"], beschreibung:"Stella wurde als kleines Kätzchen zusammen mit ihrer Mutter gefunden – ausgesetzt in einer Schachtel. Ihre Mutter hat sie großgezogen wie eine kleine Prinzessin. Stella ist selbstbewusst, klug und wunderschön anzusehen. Sie liebt es, auf erhöhten Plätzen zu thronen und das Geschehen zu beobachten. Ein Kratzbaum bis zur Decke wäre ihr Traum." },
+      { name:"Nala",    emoji:"🐈", rasse:"Siamkatze",        alter:"2 J.",  ort:"Hamburg",   land:"🇩🇪", schutz:"160 €", tags:["anhänglich","gesprächig","aktiv"], beschreibung:"Nala ist die lauteste Katze im Tierheim – und das meinen wir als Kompliment! Sie hat immer etwas zu sagen, begrüßt jeden Besucher mit einem lauten Miau und liebt ausgedehnte Kuscheleinheiten. Sie wurde von einer Familie abgegeben die in eine kleinere Wohnung gezogen ist. Nala braucht viel Aufmerksamkeit und einen ruhigen Platz am Fenster." },
+      { name:"Felix",   emoji:"🐈", rasse:"Perser Mix",       alter:"6 J.",  ort:"Wien",      land:"🇦🇹", schutz:"170 €", tags:["sanft","plüschig","gemütlich"], beschreibung:"Felix wurde aus einer Hoarding-Situation gerettet – sein Vorbesitzer hatte 34 Katzen in einer Zweizimmerwohnung. Er war am Anfang sehr ängstlich, aber mit Geduld und Liebe ist er aufgeblüht. Heute ist Felix ein flauschiger Kuschelbar der stundenlang auf dem Schoß liegen kann. Er braucht keine anderen Tiere." },
+      { name:"Luna",    emoji:"🐱", rasse:"Britisch Kurzhaar", alter:"1 J.", ort:"Bern",      land:"🇨🇭", schutz:"200 €", tags:["verspielt","neugierig","sozial"], beschreibung:"Luna kam als einziges Kätzchen einer kleinen Hauskatze zur Welt und wurde zu früh von der Mutter getrennt. Sie wurde per Hand aufgezogen und ist deshalb absolut menschenfixiert. Sie folgt einem auf Schritt und Tritt, hilft beim Kochen, Duschen und Schlafen. Zu ihrer Glück braucht sie eine Artgenossin." }
+    ]
+  },
+  { art:"Kaninchen", emoji:"🐇", farbe:"#B8A9D9",
+    steckbrief:{"Lebenserwartung":"8–12 Jahre","Größe":"1–8 kg","Futter":"Heu, Gemüse, Pellets","Auslauf":"mind. 4 Std./Tag"},
+    grundinfos:"Kaninchen sind hochsoziale Tiere mit einer komplexen Körpersprache. Sie können sehr alt werden und brauchen artgerechte Haltung in Paaren oder Gruppen. Entgegen dem Ruf sind sie nicht einfach 'Kinderspielzeug' sondern anspruchsvolle Gefährten.",
+    mehrInfos:["Kaninchen immer mindestens zu zweit halten.","Heu ist zu 80% die Hauptnahrung – immer frisch anbieten.","Kaninchen sind Dämmerungstiere – morgens und abends am aktivsten."],
+    tiere:[
+      { name:"Bella",   emoji:"🐇", rasse:"Zwergwidder",     alter:"2 J.",  ort:"Stuttgart", land:"🇩🇪", schutz:"80 €",  tags:["zahm","neugierig","sozial"], beschreibung:"Bella und ihre Schwester Bini wurden zusammen im Garten ihres früheren Besitzers gefunden – anscheinend ausgesetzt. Bella ist die Mutigere der beiden: sie hoppelt zu jedem hin, beschnuppert alles und lässt sich gerne auf den Arm nehmen. Sie sucht ihr neues Zuhause am liebsten zusammen mit ihrer Schwester." },
+      { name:"Hops",    emoji:"🐰", rasse:"Schecke",         alter:"1 J.",  ort:"Leipzig",   land:"🇩🇪", schutz:"70 €",  tags:["verspielt","schnell","energisch"], beschreibung:"Hops lebt seinem Namen alle Ehre – er springt, hüpft und binky-hoppelt durch das Gehege was das Zeug hält. Er kam aus einem Tierversuch und hat lange gebraucht um wieder Vertrauen zu fassen. Heute liebt er Tunnels, Spielzeug und frische Petersilie. Er braucht einen Artgenossen und viel Platz zum Toben." }
+    ]
+  },
+  { art:"Meerschweinchen", emoji:"🐹", farbe:"#8BAD8B",
+    steckbrief:{"Lebenserwartung":"4–8 Jahre","Größe":"700–1200 g","Futter":"Heu, Gemüse, Vitamin C","Auslauf":"täglich im Freigehege"},
+    grundinfos:"Meerschweinchen sind soziale Herdentiere aus den Anden Südamerikas. Sie kommunizieren durch über 70 verschiedene Lautäußerungen und haben eine ausgeprägte Persönlichkeit. Das charakteristische 'Fiepen' beim Sehen von Gemüse ist weltberühmt.",
+    mehrInfos:["Täglich frisches Vitamin C nötig – sie können es nicht selbst produzieren.","Mindestens zu zweit halten – allein werden sie depressiv.","Meerschweinchen sind nicht für Kleinkinder als Haustier geeignet."],
+    tiere:[
+      { name:"Mecki",   emoji:"🐹", rasse:"Rosette",         alter:"1 J.",  ort:"Göttingen", land:"🇩🇪", schutz:"40 €",  tags:["zutraulich","verspielt","neugierig"], beschreibung:"Mecki hat Haare die in alle Richtungen abstehen – daher sein Name. Er kam mit fünf anderen Meerschweinchen ins Tierheim, weil seine Familie in eine Wohnung ohne Garten gezogen ist. Mecki ist der mutigste aus der Gruppe, kommt sofort zur Hand und fiept laut wenn Möhren in Sicht sind. Er sucht ein Zuhause mit mindestens einem weiteren Meerschweinchen." },
+      { name:"Coco",    emoji:"🐹", rasse:"Teddy",           alter:"2 J.",  ort:"Rostock",   land:"🇩🇪", schutz:"40 €",  tags:["ruhig","kuschelig","sanft"], beschreibung:"Coco ist das ruhigste Meerschweinchen das man sich vorstellen kann. Sie sitzt auf dem Schoß wie ein kleines Kuscheltier und lässt sich stundenlang streicheln. Sie kam nach dem Tod ihrer Besitzerin ins Tierheim und trauert noch ein bisschen. Ein ruhiges Zuhause mit viel Zuwendung wäre perfekt für sie." }
+    ]
+  },
+  { art:"Schwein", emoji:"🐷", farbe:"#F4A7B9",
+    steckbrief:{"Lebenserwartung":"12–20 Jahre","Größe":"Mini: 30–80 kg","Futter":"Spezialfutter, Gemüse, Obst","Auslauf":"Garten nötig"},
+    grundinfos:"Hausschweine sind eines der intelligentesten Tiere der Welt – klüger als Hunde und vergleichbar mit Dreijährigen. Sie lernen schnell, haben ein exzellentes Gedächtnis und können sogar Videospiele mit einem Joystick spielen. Trotzdem brauchen sie viel Platz und artgerechte Haltung.",
+    mehrInfos:["Schweine brauchen immer Artgenossen – niemals allein halten.","Ein Garten oder Außengelände ist absolut Pflicht.","Minischweine werden oft deutlich größer als angegeben – bis zu 80 kg!"],
+    tiere:[
+      { name:"Lilli",   emoji:"🐷", rasse:"Minischwein",     alter:"1 J.",  ort:"Rostock",   land:"🇩🇪", schutz:"120 €", tags:["klug","zutraulich","verspielt"], beschreibung:"Lilli ist ein pinkes Wunder mit rosaroten Öhrchen und einer unglaublichen Persönlichkeit. Sie wurde als 'Minischwein' verkauft, aber ist inzwischen schon 25 kg schwer – und wächst noch. Ihr Besitzer konnte sie nicht länger halten und so kam sie zu uns. Lilli kann ihren Namen, 'Sitz' und 'Dreh dich' – sie lernt neue Tricks in Minuten. Sie braucht unbedingt einen Garten, Wühlfläche und am liebsten eine Schweine-Freundin." }
+    ]
+  },
+  { art:"Rennmaus", emoji:"🐭", farbe:"#D4A27F",
+    steckbrief:{"Lebenserwartung":"3–5 Jahre","Größe":"10–14 cm","Futter":"Körnermix, Gemüse, Insekten","Auslauf":"großes Terrarium nötig"},
+    grundinfos:"Mongolische Rennmäuse sind tagaktive, neugierige Tiere die in der Wildnis in Familienverbänden leben. Sie graben ausgedehnte Tunnelsysteme, kommunizieren durch Trommeln mit den Hinterpfoten und haben eine Lebenserwartung von bis zu 5 Jahren.",
+    mehrInfos:["Niemals allein halten – Rennmäuse brauchen Gesellschaft.","Tiefes Substrat zum Graben ist lebensnotwendig – mind. 30 cm.","Rennmäuse sind tagaktiv – ideal für Schulkinder!"],
+    tiere:[
+      { name:"Pip",     emoji:"🐭", rasse:"Mongolische Rennmaus", alter:"6 Mo.", ort:"Berlin",  land:"🇩🇪", schutz:"20 €",  tags:["neugierig","aktiv","sozial"], beschreibung:"Pip und Flo sind unzertrennliche Geschwister die aus einem Schulprojekt übrig geblieben sind. Pip ist die Mutigere – sie klettert auf alles, erkundet jeden Winkel und lässt sich sogar auf die Hand nehmen. Die beiden brauchen ein Terrarium mit mindestens 100 cm Länge und viel Beschäftigung." },
+      { name:"Flo",     emoji:"🐭", rasse:"Mongolische Rennmaus", alter:"6 Mo.", ort:"Berlin",  land:"🇩🇪", schutz:"20 €",  tags:["schüchtern","sanft","clever"], beschreibung:"Flo ist Pips Schwester und ihr genaues Gegenteil: ruhig, bedächtig und sehr clever. Sie beobachtet alles genau bevor sie etwas ausprobiert. Flo trommelt mit den Hinterpfoten wenn sie aufgeregt ist – ein wunderschönes Schauspiel. Flo wird nur zusammen mit Pip abgegeben." }
+    ]
+  },
+  { art:"Vogel", emoji:"🦜", farbe:"#7DC8A0",
+    steckbrief:{"Lebenserwartung":"10–80 Jahre","Größe":"je nach Art","Futter":"Körnermix, Obst, Gemüse","Haltung":"mind. zu zweit"},
+    grundinfos:"Vögel sind hochintelligente Tiere mit komplexem Sozialleben. Papageien können bis zu 80 Jahre alt werden und sprechen lernen. Wellensittiche sind die beliebtesten Haustiere weltweit nach Hund und Katze. Alle Vögel brauchen täglichen Freiflug!",
+    mehrInfos:["Vögel niemals allein halten – sie brauchen Artgenossen.","Täglicher Freiflug in sicherem Raum ist Pflicht.","Kochtöpfe mit Antihaftbeschichtung können Vögel töten!"],
+    tiere:[
+      { name:"Kiko",    emoji:"🦜", rasse:"Wellensittich",   alter:"2 J.",  ort:"Köln",      land:"🇩🇪", schutz:"30 €",  tags:["gesprächig","sozial","farbenpracht"], beschreibung:"Kiko ist ein leuchtend grüner Wellensittich der von seinem Vorbesitzer sprechen gelernt hat. Er sagt 'Hallo', 'Kiko will Körner' und pfeift die ersten Takte von 'La Paloma'. Er kam ins Heim als sein Besitzer verreist ist – Kiko braucht dringend einen Artgenossen oder eine Familie die viel Zeit mit ihm verbringt." },
+      { name:"Tweety",  emoji:"🐦", rasse:"Kanarienvogel",   alter:"3 J.",  ort:"Salzburg",  land:"🇦🇹", schutz:"25 €",  tags:["melodisch","ruhig","friedlich"], beschreibung:"Tweety ist ein wunderschöner gelber Kanarienvogel mit einer Stimme wie ein kleines Orchester. Er singt von morgens bis abends und füllt jeden Raum mit Freude. Er wurde nach dem Tod seiner Besitzerin abgegeben und ist ein bisschen traurig. Ein ruhiges Zuhause mit viel Sonnenlicht wäre sein Traum." }
+    ]
+  },
+  { art:"Schildkröte", emoji:"🐢", farbe:"#6B9E6B",
+    steckbrief:{"Lebenserwartung":"bis 100 Jahre","Größe":"15–50 cm","Futter":"Gras, Gemüse, Kräuter","Haltung":"Freiland im Sommer"},
+    grundinfos:"Schildkröten sind die ältesten Lebewesen auf der Erde und können älter werden als jeder Mensch. Sie brauchen UV-Licht für die Bildung von Vitamin D3 und verbringen den Winter in der Kältestarre. Mit der richtigen Pflege werden sie ein Familienmitglied für Generationen.",
+    mehrInfos:["Schildkröten brauchen UV-B Licht – ohne UV-Lampe erkranken sie.","Im Winter müssen sie in die Kältestarre – sonst sterben sie früher.","Schildkröten erkennen ihre Besitzer und freuen sich wirklich!"],
+    tiere:[
+      { name:"Greta",   emoji:"🐢", rasse:"Griechische Landschildkröte", alter:"12 J.", ort:"Zürich", land:"🇨🇭", schutz:"60 €", tags:["langlebig","ruhig","faszinierend"], beschreibung:"Greta ist 12 Jahre alt und hat noch mindestens 60 Jahre vor sich. Sie kam ins Tierheim weil ihr Besitzer in ein Altersheim musste. Greta kennt ihren Namen, kommt auf Ruf und liebt Löwenzahn. Sie braucht ein Freiland-Gehege im Sommer und einen kühlen Winterschlafplatz. Greta würde ein Familienerbe für Generationen." }
+    ]
+  },
+  { art:"Fisch", emoji:"🐟", farbe:"#5BA8D4",
+    steckbrief:{"Lebenserwartung":"1–20 Jahre","Größe":"je nach Art","Futter":"Spezialfutter je nach Art","Haltung":"Aquarium mind. 54L"},
+    grundinfos:"Fische sind weit mehr als Dekoration – sie erkennen Gesichter, haben Persönlichkeiten und können sehr alt werden. Goldfische können bis zu 20 Jahre alt werden! Ein artgerechtes Aquarium mit Filteranlage, Bepflanzung und ausreichend Platz ist die Grundvoraussetzung.",
+    mehrInfos:["Goldfische brauchen mind. 200L Aquarium – kein Einmachglas!","Wasser wöchentlich zu 30% wechseln.","Fische brauchen Versteckmöglichkeiten und Pflanzen."],
+    tiere:[
+      { name:"Goldi",   emoji:"🐟", rasse:"Goldorfe",        alter:"3 J.",  ort:"Frankfurt", land:"🇩🇪", schutz:"15 €",  tags:["friedlich","langlebig","schön"], beschreibung:"Goldi ist ein prächtiger orangefarbener Goldfisch der aus einem aufgelösten Zoohandel gerettet wurde. Er war jahrelang in einem viel zu kleinen Becken. Jetzt im Tierheim-Aquarium blüht er auf – er ist lebhaft, neugierig und schwimmt sofort ans Glas wenn jemand vorbeikommt. Goldi sucht ein großes Aquarium und nette Artgenossen." }
+    ]
+  },
+  { art:"Hamster", emoji:"🐹", farbe:"#E8C46D",
+    steckbrief:{"Lebenserwartung":"2–3 Jahre","Größe":"15–20 cm","Futter":"Körnermix, Gemüse, Tierisches Eiweiß","Haltung":"Einzeltier, großes Gehege"},
+    grundinfos:"Hamster sind Einzelgänger die in der Natur riesige Tunnelsysteme bauen und bis zu 20 km pro Nacht laufen. Sie brauchen ein Gehege von mind. 1 Meter Länge, tiefes Substrat zum Graben und ein großes Laufrad. Hamster sind nachtaktiv und sollten tagsüber nie geweckt werden.",
+    mehrInfos:["Hamster immer EINZELN halten – sie kämpfen sich sonst tot.","Laufrad mind. 28 cm Durchmesser – kein kleines Plastikrad!","Niemals tagsüber wecken – das ist purer Stress für sie."],
+    tiere:[
+      { name:"Knusper", emoji:"🐹", rasse:"Goldhamster",     alter:"4 Mo.", ort:"Leipzig",   land:"🇩🇪", schutz:"20 €",  tags:["nachtaktiv","clever","einzelgänger"], beschreibung:"Knusper wurde zusammen mit vier Geschwistern in einem zu kleinen Plastikkäfig abgegeben – ohne Wasser, ohne Beschäftigung. Er hat seitdem im großen Tierheim-Gehege aufgeblüht. Er stapelt Proviant in seinen Backtaschen als ob es morgen kein Futter mehr gäbe, gräbt stundenlang und rennt nachts im Rad. Er braucht ein großes Gehege und viel Geduld." }
+    ]
+  },
+  { art:"Pferd", emoji:"🐴", farbe:"#C4956A",
+    steckbrief:{"Lebenserwartung":"25–35 Jahre","Größe":"140–175 cm","Futter":"Heu, Hafer, Weidegras","Haltung":"Pferdestall, Paddock, Weide"},
+    grundinfos:"Pferde sind Fluchttiere mit einem ausgeprägten Herdentrieb. Sie brauchen täglich mindestens 16 Stunden Heu, Artgenossen und ausreichend Bewegung. Ein Pferd ist eine Jahrzehnte-lange Verantwortung die nicht leichtfertig eingegangen werden sollte.",
+    mehrInfos:["Pferde niemals allein halten – Gesellschaft ist lebenswichtig.","Kosten für ein Pferd: 500–1000€ pro Monat mindestens.","Regelmäßiger Hufschmied alle 6–8 Wochen ist Pflicht."],
+    tiere:[
+      { name:"Sturm",   emoji:"🐴", rasse:"Isländer Mix",    alter:"8 J.",  ort:"Bern",      land:"🇨🇭", schutz:"500 €", tags:["sanft","erfahren","zuverlässig"], beschreibung:"Sturm hat seinen Namen nicht verdient – er ist das sanfteste Pferd im ganzen Tierheim. Er kam nach dem Konkurs eines Reitstalls ins Heim und wartete über ein Jahr auf sein neues Zuhause. Sturm ist gebrochengerittig, kennt alle Gangarten und eignet sich für Anfänger. Er braucht einen Stall, eine Weide und mindestens ein Pferdekumpel." }
+    ]
+  },
+  { art:"Ziege", emoji:"🐐", farbe:"#B8C896",
+    steckbrief:{"Lebenserwartung":"10–18 Jahre","Größe":"50–90 cm","Futter":"Heu, Stroh, Äste, Gemüse","Haltung":"Stall und Auslauf"},
+    grundinfos:"Ziegen sind ausgesprochen kluge, neugierige Tiere mit individuellen Persönlichkeiten. Sie erkunden alles mit dem Maul, klettern auf jede Erhöhung und können erstaunlich eigenwillig sein. Ziegen brauchen Artgenossen, einen Stall und ausreichend Auslauf.",
+    mehrInfos:["Ziegen fressen fast alles – auch Kleidung und Papier!","Ziegen brauchen Artgenossen – niemals allein halten.","Ziegen klettern gerne – Gehege muss absolut sicher sein."],
+    tiere:[
+      { name:"Frieda",  emoji:"🐐", rasse:"Burenziege Mix",  alter:"3 J.",  ort:"Göttingen", land:"🇩🇪", schutz:"80 €",  tags:["neugierig","frech","klug"], beschreibung:"Frieda ist die frechste Bewohnerin des Tierheims. Sie hat schon drei Mal die Kasse des Kassierers gefressen, den Mitarbeitern die Schuhe geöffnet und einmal einen ganzen Block Schreibpapier verzehrt. Aber sie ist auch das herzlichste Tier: sie legt den Kopf in den Schoß und schaut einen mit großen Augen an. Frieda braucht einen Hof, Artgenossen und viel Platz." }
+    ]
+  }
+];
+
+var ALLE_TIERE = [];
+for (var i=0;i<TIERARTEN.length;i++){
+  var ta=TIERARTEN[i];
+  for(var j=0;j<ta.tiere.length;j++){
+    ALLE_TIERE.push(Object.assign({},ta.tiere[j],{art:ta.art,artFarbe:ta.farbe}));
+  }
+}
+
+var NOTFAELLE = [
+  {id:1,titel:"Hund gefunden – Rostock Stadtmitte",    beschreibung:"Brauner Labrador ohne Halsband, ca. 3 Jahre alt. Sehr freundlich, offenbar gut erzogen. Wird zurzeit im Tierheim versorgt.",                       ort:"Rostock",    land:"🇩🇪",art:"Hund",           dringlichkeit:"hoch",     datum:"heute",       emoji:"🐕"},
+  {id:2,titel:"Katze verletzt – Berlin Mitte",          beschreibung:"Graue Katze mit Verletzung am Hinterbein – wurde von einem Auto angefahren. Bitte sofort beim Tierarzt melden oder ins Tierheim bringen!",           ort:"Berlin",     land:"🇩🇪",art:"Katze",          dringlichkeit:"sehr hoch",datum:"heute",       emoji:"🐈"},
+  {id:3,titel:"Kaninchen suchen Pflegestelle",          beschreibung:"3 Kaninchen suchen Pflegestelle – Besitzerin muss ins Krankenhaus. Nur vorübergehend für ca. 3 Wochen. Zubehör wird gestellt.",                       ort:"Hamburg",    land:"🇩🇪",art:"Kaninchen",       dringlichkeit:"niedrig",  datum:"gestern",     emoji:"🐇"},
+  {id:4,titel:"Hund entlaufen – Leipzig Connewitz",     beschreibung:"Kleiner Mischling, schwarz-weiß gefleckt, hört auf Max. Seit Dienstagabend vermisst. Trägt rotes Halsband. Belohnung wird angeboten.",               ort:"Leipzig",    land:"🇩🇪",art:"Hund",           dringlichkeit:"sehr hoch",datum:"gestern",     emoji:"🐶"},
+  {id:5,titel:"Wellensittich gefunden – Göttingen",     beschreibung:"Grüner Wellensittich sitzt auf Balkon in der Groner Landstraße. Sehr zahm, kommt auf die Hand. Offenbar entflogen. Wer vermisst ihn?",              ort:"Göttingen",  land:"🇩🇪",art:"Vogel",           dringlichkeit:"niedrig",  datum:"heute",       emoji:"🦜"},
+  {id:6,titel:"Meerschweinchen ausgesetzt – Rostock",   beschreibung:"Zwei junge Meerschweinchen in einem Pappkarton vor dem Supermarkt gefunden. Gesund, etwas scheu. Brauchen ein liebevolles Zuhause.",                  ort:"Rostock",    land:"🇩🇪",art:"Meerschweinchen",dringlichkeit:"hoch",     datum:"vor 2 Tagen", emoji:"🐹"},
+  {id:7,titel:"Minischwein Lilli braucht Garten",       beschreibung:"Lilli muss leider abgegeben werden – ihr Besitzer zieht in eine Wohnung ohne Garten. Sie ist zahm, kastriert und sucht ein neues Freiland-Zuhause.",  ort:"Rostock",    land:"🇩🇪",art:"Schwein",         dringlichkeit:"hoch",     datum:"heute",       emoji:"🐷"},
+  {id:8,titel:"Katze vermisst – Wien 10. Bezirk",       beschreibung:"Schwarze Katze 'Mitternacht', 4 Jahre alt, kastriert, gechipt. Seit Montag vermisst. Sehr scheu – bitte nicht fangen, sondern melden.",              ort:"Wien",       land:"🇦🇹",art:"Katze",          dringlichkeit:"hoch",     datum:"heute",       emoji:"🐱"},
+  {id:9,titel:"Hunde-Welpen ausgesetzt – Stettin",      beschreibung:"5 Welpen in einem Karton an der Oder gefunden, ca. 4 Wochen alt. Werden noch von der Pflegemutter gesäugt. In 4 Wochen zur Adoption bereit.",          ort:"Stettin",    land:"🇵🇱",art:"Hund",           dringlichkeit:"niedrig",  datum:"heute",       emoji:"🐶"},
+  {id:10,titel:"Schildkröte gefunden – Zürich",         beschreibung:"Griechische Landschildkröte im Stadtpark gefunden. Offenbar Haustier, trägt eine Gravur am Panzer. Wer vermisst sie?",                                ort:"Zürich",     land:"🇨🇭",art:"Schildkröte",    dringlichkeit:"niedrig",  datum:"gestern",     emoji:"🐢"}
+];
+
+var FORUM = [
+  {id:1,frage:"Wie bereite ich mich auf die Adoption eines Hundes vor?",         antwort:"Sorge vorab für: Hundekorb, Napf, Leine, Halsband, Futter und Spielzeug. Melde dich beim Tierarzt an, kaufe eine Hundehaftpflicht und plane die ersten Wochen für die Eingewöhnung ein. Sei geduldig – neue Tiere brauchen oft 3 Monate bis sie sich wirklich 'zuhause' fühlen.", kategorie:"Hund",      herz:24},
+  {id:2,frage:"Kann ich eine Katze halten, wenn ich arbeite?",                   antwort:"Ja! Am besten zwei Katzen zusammen adoptieren – dann haben sie sich gegenseitig Gesellschaft. Eine Katze allein kann in 8 Stunden sehr einsam werden, zwei Katzen spielen und schlafen miteinander.",                                                                               kategorie:"Katze",     herz:18},
+  {id:3,frage:"Wie lange dauert der Adoptionsprozess?",                          antwort:"Das ist je nach Tierheim unterschiedlich. In der Regel: Erstgespräch (30–60 Min.), Hausbesuch (oft innerhalb einer Woche), dann Wartezeit von 1–3 Wochen. Gute Tierheime nehmen sich Zeit – das ist ein gutes Zeichen!",                                                           kategorie:"Allgemein", herz:31},
+  {id:4,frage:"Was kostet ein Haustier wirklich im Monat?",                      antwort:"Hund: 150–400€/Monat (Futter, Tierarzt, Versicherung, Zubehör). Katze: 80–200€/Monat. Kaninchen: 40–80€/Monat. Meerschweinchen: 30–60€/Monat. Dazu kommen einmalige Anschaffungskosten von 200–800€.",                                                                          kategorie:"Allgemein", herz:45},
+  {id:5,frage:"Kann ich ein Tier aus dem Ausland adoptieren?",                   antwort:"Ja! Tierheime in Österreich, der Schweiz und Polen (besonders Stettin und Danzig) vermitteln regelmäßig nach Deutschland. Das Tier muss gechipt, geimpft und mit EU-Heimtierausweis ausgestattet sein. Die Kosten liegen meist bei 150–300€ für Transport und Papiere.",         kategorie:"Allgemein", herz:38},
+  {id:6,frage:"Sind Meerschweinchen gut für Kinder geeignet?",                   antwort:"Meerschweinchen sind nicht so 'pflegeleicht' wie oft gedacht. Sie brauchen mindestens 2 Stunden tägliche Zuwendung, saubere Gehege und täglich frisches Gemüse. Für Kinder ab 8 Jahren mit Aufsicht sind sie wunderbar – aber die Eltern müssen die Hauptverantwortung tragen.", kategorie:"Kaninchen", herz:22},
+  {id:7,frage:"Dürfen Kaninchen draußen gehalten werden?",                       antwort:"Ja, aber nur mit geeignetem Außengehege mit Schutz vor Regen, Wind, Raubtieren und Sonnenhitze. Im Winter brauchen sie einen frostfreien Bereich. Viele Kaninchen leben aber auch wunderbar als 'Wohnungshasen' mit täglichem Freiauslauf.",                                    kategorie:"Kaninchen", herz:17}
+];
+
+// ============================================================
+// ZUSTAND
+// ============================================================
+var S = {
+  seite:"start", filter:"Alle", suche:"", detail:null, gemocht:[], kontakt:null,
+  thLand:"Deutschland", thStadt:"Rostock", thDetail:null,
+  taAusgewaehlt:TIERARTEN[0], taTab:"steckbrief",
+  forumSuche:"", forumHerzen:{}, neueFrage:"", frageGesendet:false,
+  nfArt:"Alle", nfOrt:"Alle",
+  kontaktGesendet:false, kontaktName:"", kontaktEmail:"", kontaktTel:"", kontaktNach:""
+};
+function set(neu){ Object.assign(S,neu); render(); }
+
+// ============================================================
+// DOM HELPER
+// ============================================================
+function el(tag,cls,style,children){
+  var e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(style) Object.assign(e.style,style);
+  append(e,children);
+  return e;
+}
+function div(cls,style,children){ return el("div",cls,style,children); }
+function append(e,c){
+  if(!c) return;
+  if(Array.isArray(c)){ c.forEach(function(x){append(e,x);}); }
+  else if(typeof c==="string"||typeof c==="number"){ e.appendChild(document.createTextNode(String(c))); }
+  else if(c instanceof Node){ e.appendChild(c); }
+}
+function on(e,ev,fn){ e.addEventListener(ev,fn); return e; }
+function btn(cls,txt,fn){ return on(el("button",cls,null,[txt]),fn); }
+function fBtn(label,aktiv,fn){ return on(el("button","btn-filter "+(aktiv?"aktiv":"inaktiv"),null,[label]),"click",fn); }
+function inp(cls,type,ph,val,fn){
+  var i=el(type==="textarea"?"textarea":"input",cls,null,type==="textarea"?[val]:null);
+  if(type!=="textarea"){ i.type=type; i.value=val; }
+  i.placeholder=ph;
+  on(i,"input",fn);
+  return i;
+}
+
+// ============================================================
+// KONTAKTMODAL
+// ============================================================
+function renderKontakt(tier){
+  var bg=div("modal-bg",null,null);
+  var modal=div("modal",null,null);
+  bg.appendChild(modal);
+  on(bg,"click",function(e){ if(e.target===bg) set({kontakt:null,kontaktGesendet:false,kontaktName:"",kontaktEmail:"",kontaktTel:"",kontaktNach:""}); });
+  var closeB=btn("modal-close","✕",function(){ set({kontakt:null,kontaktGesendet:false,kontaktName:"",kontaktEmail:"",kontaktTel:"",kontaktNach:""}); });
+  modal.appendChild(closeB);
+
+  if(S.kontaktGesendet){
+    var erf=div("erfolg",null,null);
+    erf.appendChild(el("div",null,{fontSize:"3.5rem",marginBottom:"1rem"},["✅"]));
+    erf.appendChild(el("h3",null,{fontSize:"1.3rem",marginBottom:"0.5rem"},["Anfrage gesendet!"]));
+    erf.appendChild(el("p",null,{color:"#7A6E5F",lineHeight:"1.7"},["Das Tierheim meldet sich bald wegen ",el("strong",null,null,[tier.name])," 🐾"]));
+    erf.appendChild(on(el("button",null,{marginTop:"1.5rem",background:"#3D6B4F",color:"white",border:"none",padding:"0.7rem 1.8rem",borderRadius:"10px",fontSize:"0.95rem",fontWeight:"bold"},["Schließen"]),"click",function(){ set({kontakt:null,kontaktGesendet:false}); }));
+    modal.appendChild(erf);
+    return bg;
+  }
+  var kopf=div("modal-tier-kopf",null,null);
+  kopf.appendChild(div("modal-tier-emoji",{background:tier.artFarbe||"#E8DFD0"},[tier.emoji]));
+  var info=div(null,null,null);
+  info.appendChild(el("div",null,{fontSize:"0.72rem",color:"#3D6B4F",fontWeight:"bold",textTransform:"uppercase",letterSpacing:"0.1em"},["Adoptionsanfrage"]));
+  info.appendChild(el("h3",null,{fontSize:"1.3rem",margin:"0.1rem 0"},[tier.name]));
+  info.appendChild(el("div",null,{color:"#7A6E5F",fontSize:"0.85rem"},[tier.rasse+" · "+tier.ort]));
+  kopf.appendChild(info);
+  modal.appendChild(kopf);
+
+  function feld(label,type,ph,val,key){
+    var w=div("form-feld",null,null);
+    w.appendChild(el("label","form-label",null,[label]));
+    var i=inp("form-input",type,ph,val,function(){ var u={}; u[key]=i.value; set(u); });
+    w.appendChild(i);
+    return w;
+  }
+  modal.appendChild(feld("Dein Name *","text","Max Mustermann",S.kontaktName,"kontaktName"));
+  modal.appendChild(feld("E-Mail *","email","max@beispiel.de",S.kontaktEmail,"kontaktEmail"));
+  modal.appendChild(feld("Telefon (optional)","tel","0381 / ...",S.kontaktTel,"kontaktTel"));
+  modal.appendChild(feld("Nachricht","textarea","Ich interessiere mich für "+tier.name+"...",S.kontaktNach,"kontaktNach"));
+  var bereit=S.kontaktName&&S.kontaktEmail;
+  var sb=el("button","btn-senden"+(bereit?"":" inaktiv"),null,["Anfrage absenden 💌"]);
+  if(bereit) on(sb,"click",function(){ set({kontaktGesendet:true}); });
+  modal.appendChild(sb);
+  modal.appendChild(el("p","form-hinweis",null,["* Pflichtfelder. Daten nur für die Vermittlung."]));
+  return bg;
+}
+
+// ============================================================
+// STARTSEITE
+// ============================================================
+function renderStart(){
+  var s=div("start",null,null);
+  s.appendChild(el("div","start-logo",null,["🐾"]));
+  s.appendChild(el("h1",null,null,["PfötchenGlück"]));
+  s.appendChild(el("p","start-sub",null,["Tierheime in Deutschland, Österreich, der Schweiz und Polen auf einen Blick. Finde dein neues tierisches Familienmitglied."]));
+  var liste=div("menu-liste",null,null);
+  [["vermittlung","🐾 Tiervermittlung"],["tierheime","🏠 Tierheime"],["forum","💬 Forum"],["tierarten","📚 Tierarten"],["notfaelle","🚨 Notfälle"]].forEach(function(item){
+    liste.appendChild(on(el("button","menu-btn",null,[item[1]]),"click",function(){ set({seite:item[0]}); }));
+  });
+  s.appendChild(liste);
+  s.appendChild(el("p","credit",null,["Schulprojekt von MaJoDa · Jenaplanschule Rostock 🏫"]));
+  return s;
+}
+
+// ============================================================
+// HEADER
+// ============================================================
+function renderHeader(){
+  var h=el("header",null,null,null);
+  var inner=div("header-inner",null,null);
+  var logo=on(el("button","logo-btn",null,[el("span",null,{fontSize:"1.5rem"},["🐾"])," PfötchenGlück"]),"click",function(){ set({seite:"start"}); });
+  inner.appendChild(logo);
+  var nav=el("nav",null,null,null);
+  [["vermittlung","🐾 Vermittlung"],["tierheime","🏠 Tierheime"],["forum","💬 Forum"],["tierarten","📚 Tierarten"],["notfaelle","🚨 Notfälle"]].forEach(function(item){
+    nav.appendChild(on(el("button","nav-btn "+(S.seite===item[0]?"aktiv":"inaktiv"),null,[item[1]]),"click",function(){ set({seite:item[0]}); }));
+  });
+  inner.appendChild(nav);
+  h.appendChild(inner);
+  return h;
+}
+
+// ============================================================
+// TIERVERMITTLUNG
+// ============================================================
+function renderVermittlung(){
+  var wrap=div("seite",null,null);
+  if(S.kontakt) wrap.appendChild(renderKontakt(S.kontakt));
+
+  if(S.detail){
+    var t=S.detail;
+    wrap.appendChild(on(el("button","btn-zurueck",null,["← Zurück"]),"click",function(){ set({detail:null}); }));
+    var karte=div("detail-karte",null,null);
+    var emBox=div("detail-emoji",{background:t.artFarbe},[t.emoji]);
+    var hb=on(div("btn-herz-gross",null,[S.gemocht.indexOf(t.name)>=0?"❤️":"🤍"]),"click",function(){
+      var g=S.gemocht.indexOf(t.name)>=0?S.gemocht.filter(function(x){return x!==t.name;}):S.gemocht.concat([t.name]);
+      set({gemocht:g});
+    });
+    emBox.appendChild(hb);
+    karte.appendChild(emBox);
+    var body=div("detail-body",null,null);
+    body.appendChild(el("h2",null,{margin:"0 0 0.25rem",fontSize:"2rem"},[t.name]));
+    body.appendChild(el("div",null,{color:"#7A6E5F",marginBottom:"1.25rem"},[t.land+" "+t.rasse+" · "+t.ort]));
+    var dg=div("detail-grid",null,null);
+    [["Alter",t.alter],["Ort",t.ort],["Schutzgebühr",t.schutz]].forEach(function(kv){
+      var b=div("detail-box",null,null);
+      b.appendChild(el("div","detail-box-label",null,[kv[0]]));
+      b.appendChild(el("div","detail-box-val",null,[kv[1]]));
+      dg.appendChild(b);
+    });
+    body.appendChild(dg);
+    if(t.tags){
+      var tags=div("tier-tags",null,null);
+      t.tags.forEach(function(tg){ tags.appendChild(el("span","tier-tag",null,["#"+tg])); });
+      body.appendChild(tags);
+    }
+    body.appendChild(el("p","tier-geschichte",null,[t.beschreibung]));
+    body.appendChild(on(el("button","btn-gruen-gross",null,["💌 Jetzt Adoptionsanfrage stellen"]),"click",function(){ set({kontakt:t}); }));
+    karte.appendChild(body);
+    wrap.appendChild(karte);
+    return wrap;
+  }
+
+  wrap.appendChild(el("h2","titel",null,["🐾 Tiervermittlung"]));
+  wrap.appendChild(el("p","untertitel",null,["Tiere aus Tierheimen in Deutschland, Österreich, der Schweiz und Polen"]));
+  var sw=div("such-wrap",null,null);
+  var si=inp("such-input","text","Name, Rasse oder Ort suchen…",S.suche,function(){ set({suche:si.value}); });
+  sw.appendChild(el("span","such-icon",null,["🔍"]));
+  sw.appendChild(si);
+  wrap.appendChild(sw);
+  var fl=div("filter-leiste",null,null);
+  ["Alle"].concat(TIERARTEN.map(function(ta){return ta.art;})).forEach(function(f){
+    fl.appendChild(fBtn(f,S.filter===f,function(){ set({filter:f}); }));
+  });
+  wrap.appendChild(fl);
+  var gefiltert=ALLE_TIERE.filter(function(t){
+    var aOk=S.filter==="Alle"||t.art===S.filter;
+    var s=S.suche.toLowerCase();
+    var sOk=t.name.toLowerCase().indexOf(s)>=0||t.rasse.toLowerCase().indexOf(s)>=0||t.ort.toLowerCase().indexOf(s)>=0;
+    return aOk&&sOk;
+  });
+  var grid=div("tier-grid",null,null);
+  gefiltert.forEach(function(tier){
+    var karte=div("tier-karte",null,null);
+    var emBox=div("tier-emoji-box",{background:tier.artFarbe,cursor:"pointer"},[tier.emoji]);
+    on(emBox,"click",function(){ set({detail:tier}); });
+    var hb=on(div("btn-herz",null,[S.gemocht.indexOf(tier.name)>=0?"❤️":"🤍"]),"click",function(e){
+      e.stopPropagation();
+      var g=S.gemocht.indexOf(tier.name)>=0?S.gemocht.filter(function(x){return x!==tier.name;}):S.gemocht.concat([tier.name]);
+      set({gemocht:g});
+    });
+    emBox.appendChild(hb);
+    karte.appendChild(emBox);
+    var info=on(div("tier-info",null,null),"click",function(){ set({detail:tier}); });
+    info.appendChild(el("div","tier-name",null,[tier.name]));
+    info.appendChild(el("div","tier-rasse",null,[tier.rasse]));
+    info.appendChild(el("div","tier-ort",null,["📍 "+tier.ort+" · "+tier.alter]));
+    info.appendChild(el("div","tier-land",null,[tier.land+" "+tier.art]));
+    karte.appendChild(info);
+    var bw=div("tier-btn-wrap",null,null);
+    bw.appendChild(on(el("button","btn-gruen",null,["💌 Anfragen"]),"click",function(){ set({kontakt:tier}); }));
+    karte.appendChild(bw);
+    grid.appendChild(karte);
+  });
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+// ============================================================
+// TIERHEIME
+// ============================================================
+function renderTierheime(){
+  var wrap=div("seite-mittel",null,null);
+  if(S.kontakt) wrap.appendChild(renderKontakt(S.kontakt));
+
+  if(S.thDetail){
+    var h=S.thDetail;
+    wrap.appendChild(on(el("button","btn-zurueck",null,["← Zurück"]),"click",function(){ set({thDetail:null}); }));
+    var karte=div("th-detail-box",null,null);
+    karte.appendChild(el("div",null,{fontSize:"3rem",marginBottom:"1rem"},["🏠"]));
+    karte.appendChild(el("h2",null,{margin:"0 0 0.4rem"},[h.name]));
+    karte.appendChild(el("div",null,{color:"#7A6E5F",marginBottom:"1.5rem"},["📍 "+h.adresse]));
+    var stats=div(null,{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"1rem",marginBottom:"1.5rem"},null);
+    [[""+h.tiere,"Tiere im Heim"],[h.tel,"Telefon"]].forEach(function(kv){
+      var b=div(null,{background:"#F2EDE4",borderRadius:"12px",padding:"1rem",textAlign:"center"},null);
+      b.appendChild(el("div",null,{fontSize:"1.5rem",fontWeight:"bold",color:"#3D6B4F"},[kv[0]]));
+      b.appendChild(el("div",null,{color:"#7A6E5F",fontSize:"0.8rem"},[kv[1]]));
+      stats.appendChild(b);
+    });
+    karte.appendChild(stats);
+    var ib=div("info-box",null,null);
+    ib.appendChild(el("div",null,{fontWeight:"bold",color:"#3D6B4F",marginBottom:"0.5rem"},["ℹ️ Über dieses Tierheim"]));
+    ib.appendChild(el("p",null,{color:"#3A3028",lineHeight:"1.8",fontSize:"0.88rem"},[h.info]));
+    karte.appendChild(ib);
+    wrap.appendChild(karte);
+    return wrap;
+  }
+
+  wrap.appendChild(el("h2","titel",null,["🏠 Tierheime"]));
+  wrap.appendChild(el("p","untertitel",null,["Tierheime in Deutschland, Österreich, der Schweiz und Polen"]));
+
+  // Land-Tabs
+  var landTabs=div("filter-leiste",null,null);
+  Object.keys(TIERHEIME).forEach(function(land){
+    var ld=TIERHEIME[land];
+    landTabs.appendChild(fBtn(ld.flagge+" "+land, S.thLand===land, function(){ var staedte=Object.keys(TIERHEIME[land].heime); set({thLand:land, thStadt:staedte[0]}); }));
+  });
+  wrap.appendChild(landTabs);
+
+  var outer=div("th-outer",null,null);
+  var ld=TIERHEIME[S.thLand];
+
+  // Städteliste
+  var liste=div("th-liste",null,null);
+  var lhdr=div("th-land-header "+ld.farbe,null,[ld.flagge+" "+S.thLand]);
+  liste.appendChild(lhdr);
+  Object.keys(ld.heime).forEach(function(stadt){
+    var item=on(div("th-item "+(S.thStadt===stadt?"aktiv":"inaktiv"),null,[" 📍 "+stadt]),"click",function(){ set({thStadt:stadt}); });
+    liste.appendChild(item);
+  });
+  outer.appendChild(liste);
+
+  // Heime der gewählten Stadt
+  var rechts=div(null,null,null);
+  rechts.appendChild(el("h3",null,{margin:"0 0 1rem",color:"#1A2E1A"},[ld.flagge+" "+S.thStadt]));
+  var heime=ld.heime[S.thStadt]||[];
+  heime.forEach(function(h){
+    var karte=on(div("th-karte",null,null),"click",function(){ set({thDetail:h}); });
+    karte.appendChild(el("div",null,{fontSize:"2.5rem"},["🏠"]));
+    var info=div(null,{flex:"1"},null);
+    info.appendChild(el("div",null,{fontWeight:"bold",marginBottom:"0.2rem",fontSize:"1rem"},[h.name]));
+    info.appendChild(el("div",null,{color:"#7A6E5F",fontSize:"0.81rem",marginBottom:"0.5rem"},["📍 "+h.adresse]));
+    var badges=div(null,{display:"flex",gap:"0.75rem",alignItems:"center"},null);
+    var badge=el("span","th-badge "+ld.badge,null,[h.tiere+" Tiere"]);
+    badges.appendChild(badge);
+    badges.appendChild(el("span",null,{color:"#7A6E5F",fontSize:"0.78rem"},["📞 "+h.tel]));
+    info.appendChild(badges);
+    // Kurze Info-Vorschau
+    info.appendChild(el("p",null,{fontSize:"0.78rem",color:"#5A5040",marginTop:"0.5rem",lineHeight:"1.6"},[h.info.substring(0,100)+"…"]));
+    karte.appendChild(info);
+    karte.appendChild(el("span",null,{color:"#7A6E5F"},["→"]));
+    rechts.appendChild(karte);
+  });
+  outer.appendChild(rechts);
+  wrap.appendChild(outer);
+  return wrap;
+}
+
+// ============================================================
+// TIERARTEN
+// ============================================================
+function renderTierarten(){
+  var wrap=div("seite-mittel",null,null);
+  if(S.kontakt) wrap.appendChild(renderKontakt(S.kontakt));
+  wrap.appendChild(el("h2","titel",null,["📚 Tierarten"]));
+  wrap.appendChild(el("p","untertitel",null,["Steckbriefe und detaillierte Infos zu allen Haustierarten"]));
+  var fl=div("filter-leiste",null,null);
+  TIERARTEN.forEach(function(ta){
+    fl.appendChild(fBtn(ta.emoji+" "+ta.art, S.taAusgewaehlt.art===ta.art, function(){ set({taAusgewaehlt:ta,taTab:"steckbrief"}); }));
+  });
+  wrap.appendChild(fl);
+  var ta=S.taAusgewaehlt;
+  var grid=div("ta-grid",null,null);
+  var panel=div("ta-info",null,null);
+  panel.appendChild(div("ta-emoji",{background:ta.farbe},[ta.emoji]));
+  var body=div("ta-body",null,null);
+  body.appendChild(el("h3",null,{margin:"0 0 0.75rem",fontSize:"1.3rem"},[ta.art]));
+  var tl=div("filter-leiste",{marginBottom:"1rem"},null);
+  [["steckbrief","Steckbrief"],["grundinfos","Grundinfos"],["mehr","Mehr Infos"]].forEach(function(t){
+    tl.appendChild(fBtn(t[1],S.taTab===t[0],function(){ set({taTab:t[0]}); }));
+  });
+  body.appendChild(tl);
+  if(S.taTab==="steckbrief"){
+    Object.keys(ta.steckbrief).forEach(function(k){
+      var row=div("info-row",null,null);
+      row.appendChild(el("span",null,{color:"#7A6E5F"},[k]));
+      row.appendChild(el("strong",null,null,[ta.steckbrief[k]]));
+      body.appendChild(row);
+    });
+  } else if(S.taTab==="grundinfos"){
+    body.appendChild(el("p",null,{color:"#3A3028",lineHeight:"1.85",fontSize:"0.88rem"},[ta.grundinfos]));
+  } else {
+    ta.mehrInfos.forEach(function(info){
+      body.appendChild(div("mehr-item",null,["❓ "+info]));
+    });
+  }
+  panel.appendChild(body);
+  grid.appendChild(panel);
+
+  var rechts=div(null,null,null);
+  rechts.appendChild(el("h4",null,{margin:"0 0 0.75rem",color:"#7A6E5F",fontSize:"0.82rem",textTransform:"uppercase",letterSpacing:"0.1em"},["Tiere zur Adoption"]));
+  ta.tiere.forEach(function(tier){
+    var karte=div("ta-tier",null,null);
+    karte.appendChild(div("ta-tier-emoji",{background:ta.farbe},[tier.emoji]));
+    var info=div(null,{padding:"0.75rem 0.9rem",flex:"1"},null);
+    info.appendChild(el("div",null,{fontWeight:"bold",fontSize:"0.95rem"},[tier.name]));
+    info.appendChild(el("div",null,{color:"#7A6E5F",fontSize:"0.77rem"},[tier.rasse+" · "+tier.ort+" · "+tier.alter]));
+    info.appendChild(el("p",null,{fontSize:"0.77rem",color:"#5A5040",lineHeight:"1.55",margin:"0.3rem 0 0.4rem"},[tier.beschreibung.substring(0,90)+"…"]));
+    var anfBtn=on(el("button","btn-gruen-klein",null,["💌 Anfragen"]),"click",function(){ set({kontakt:Object.assign({},tier,{artFarbe:ta.farbe})}); });
+    info.appendChild(anfBtn);
+    karte.appendChild(info);
+    rechts.appendChild(karte);
+  });
+  grid.appendChild(rechts);
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+// ============================================================
+// FORUM
+// ============================================================
+function renderForum(){
+  var wrap=div("seite-schmal",null,null);
+  wrap.appendChild(el("h2","titel",null,["💬 Forum"]));
+  wrap.appendChild(el("p","untertitel",null,["Fragen, Tipps und Erfahrungen rund ums Tier"]));
+  var sw=div("such-wrap",{maxWidth:"100%",marginBottom:"1.25rem"},null);
+  var si=inp("such-input","text","Im Forum suchen…",S.forumSuche,function(){ set({forumSuche:si.value}); });
+  sw.appendChild(el("span","such-icon",null,["🔍"]));
+  sw.appendChild(si);
+  wrap.appendChild(sw);
+  wrap.appendChild(el("h3",null,{fontSize:"0.82rem",color:"#7A6E5F",textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 0.75rem"},["Häufig gestellte Fragen"]));
+  var gefiltert=FORUM.filter(function(b){
+    var s=S.forumSuche.toLowerCase();
+    return b.frage.toLowerCase().indexOf(s)>=0||b.kategorie.toLowerCase().indexOf(s)>=0;
+  });
+  gefiltert.forEach(function(b){
+    var karte=div("forum-karte",null,null);
+    var row=div(null,{display:"flex",justifyContent:"space-between",gap:"1rem"},null);
+    var links=div(null,{flex:"1"},null);
+    // Kategorie-Badge mit Farbe
+    var catColors={"Hund":"#E8F0D8","Katze":"#D8EEF5","Kaninchen":"#EAE0F5","Allgemein":"#F5EDD8"};
+    var catTextColors={"Hund":"#3A5A1A","Katze":"#1A3A5A","Kaninchen":"#3A2A5A","Allgemein":"#5A4A1A"};
+    var badge=el("span","forum-cat",{background:catColors[b.kategorie]||"#E8F5E8",color:catTextColors[b.kategorie]||"#1A5A1A"},[b.kategorie]);
+    links.appendChild(badge);
+    links.appendChild(el("div",null,{fontWeight:"bold",fontSize:"0.93rem",margin:"0.42rem 0"},[b.frage]));
+    links.appendChild(el("div",null,{color:"#5A5040",fontSize:"0.84rem",lineHeight:"1.75"},[b.antwort]));
+    row.appendChild(links);
+    var hb=div("btn-herz-forum",null,[el("span",null,{fontSize:"1.2rem"},[S.forumHerzen[b.id]?"❤️":"🤍"]),el("span",null,{fontSize:"0.7rem",color:"#7A6E5F"},[String(b.herz+(S.forumHerzen[b.id]?1:0))])]);
+    on(hb,"click",function(){ var h=Object.assign({},S.forumHerzen); h[b.id]=!h[b.id]; set({forumHerzen:h}); });
+    row.appendChild(hb);
+    karte.appendChild(row);
+    wrap.appendChild(karte);
+  });
+  var fb=div("frage-box",null,null);
+  fb.appendChild(el("h3",null,{margin:"0 0 1rem",fontSize:"1rem"},["✏️ Eigene Frage stellen"]));
+  if(S.frageGesendet){
+    fb.appendChild(el("div",null,{textAlign:"center",padding:"1rem",color:"#3D6B4F"},["✅ Frage eingereicht! Wir antworten bald."]));
+  } else {
+    var ta2=inp("form-input","textarea","Deine Frage…",S.neueFrage,function(){ set({neueFrage:ta2.value}); });
+    ta2.style.resize="vertical"; ta2.style.marginBottom="0.75rem";
+    fb.appendChild(ta2);
+    fb.appendChild(on(el("button","btn-absenden",null,["Absenden →"]),"click",function(){
+      if(!S.neueFrage.trim()) return;
+      set({frageGesendet:true,neueFrage:""});
+      setTimeout(function(){ set({frageGesendet:false}); },3500);
+    }));
+  }
+  wrap.appendChild(fb);
+  return wrap;
+}
+
+// ============================================================
+// NOTFÄLLE
+// ============================================================
+function renderNotfaelle(){
+  var wrap=div("seite-mittel",null,null);
+  if(S.kontakt) wrap.appendChild(renderKontakt(S.kontakt));
+  var dF={"sehr hoch":"#C62828","hoch":"#E65100","niedrig":"#F57F17"};
+  var dB={"sehr hoch":"#FFEBEE","hoch":"#FFF3E0","niedrig":"#FFFDE7"};
+  var dL={"sehr hoch":"🔴 Sehr dringend","hoch":"🟠 Dringend","niedrig":"🟡 Nicht dringend"};
+
+  var tr=div(null,{display:"flex",alignItems:"center",gap:"1rem",marginBottom:"0.3rem"},null);
+  tr.appendChild(el("h2","titel",null,["🚨 Notfälle"]));
+  tr.appendChild(el("span",null,{background:"#C62828",color:"white",padding:"0.2rem 0.75rem",borderRadius:"10px",fontSize:"0.78rem",fontWeight:"bold"},[NOTFAELLE.length+" aktiv"]));
+  wrap.appendChild(tr);
+  wrap.appendChild(el("p","untertitel",null,["Tiere aus Deutschland, Österreich, der Schweiz und Polen die sofort Hilfe brauchen"]));
+  var leg=div("legende",null,null);
+  [["sehr hoch","🔴 Sofort handeln!"],["hoch","🟠 Dringend"],["niedrig","🟡 Nicht dringend"]].forEach(function(d){
+    leg.appendChild(div("legende-item",{background:dB[d[0]],borderLeft:"4px solid "+dF[d[0]],color:dF[d[0]]},[d[1]]));
+  });
+  wrap.appendChild(leg);
+  var filterBox=div(null,{display:"flex",gap:"1.5rem",marginBottom:"1.5rem",flexWrap:"wrap"},null);
+  var aDiv=div(null,null,null);
+  aDiv.appendChild(el("div",null,{fontSize:"0.72rem",color:"#7A6E5F",marginBottom:"0.3rem",textTransform:"uppercase"},["Tierart"]));
+  var aL=div("filter-leiste",{marginBottom:0},null);
+  ["Alle","Hund","Katze","Kaninchen","Vogel","Meerschweinchen","Schwein","Schildkröte"].forEach(function(a){
+    aL.appendChild(fBtn(a,S.nfArt===a,function(){ set({nfArt:a}); }));
+  });
+  aDiv.appendChild(aL);
+  var oDiv=div(null,null,null);
+  oDiv.appendChild(el("div",null,{fontSize:"0.72rem",color:"#7A6E5F",marginBottom:"0.3rem",textTransform:"uppercase"},["Ort"]));
+  var oL=div("filter-leiste",{marginBottom:0},null);
+  ["Alle","Rostock","Berlin","Hamburg","Leipzig","Göttingen","Wien","Stettin","Zürich"].forEach(function(o){
+    oL.appendChild(fBtn(o,S.nfOrt===o,function(){ set({nfOrt:o}); }));
+  });
+  oDiv.appendChild(oL);
+  filterBox.appendChild(aDiv);
+  filterBox.appendChild(oDiv);
+  wrap.appendChild(filterBox);
+  var gefiltert=NOTFAELLE.filter(function(n){
+    return(S.nfArt==="Alle"||n.art===S.nfArt)&&(S.nfOrt==="Alle"||n.ort===S.nfOrt);
+  });
+  var grid=div("notfall-grid",null,null);
+  gefiltert.forEach(function(n){
+    var karte=div("notfall-karte",{boxShadow:"0 4px 22px "+dF[n.dringlichkeit]+"44",border:"2px solid "+dF[n.dringlichkeit]},null);
+    karte.appendChild(div("notfall-banner",{background:dF[n.dringlichkeit]},[dL[n.dringlichkeit]]));
+    var body=div("notfall-body",{background:dB[n.dringlichkeit]},null);
+    body.appendChild(el("div",null,{fontSize:"3rem",marginBottom:"0.5rem"},[n.emoji]));
+    body.appendChild(el("div",null,{fontSize:"0.72rem",color:"#7A6E5F",marginBottom:"0.2rem"},[n.land+" "+n.ort]));
+    body.appendChild(el("div",null,{fontWeight:"bold",fontSize:"0.95rem",marginBottom:"0.4rem"},[n.titel]));
+    body.appendChild(el("p",null,{color:"#5A5040",fontSize:"0.83rem",lineHeight:"1.65",margin:"0 0 0.75rem"},[n.beschreibung]));
+    var footer=div(null,{display:"flex",justifyContent:"space-between",alignItems:"center"},null);
+    footer.appendChild(el("span",null,{color:"#7A6E5F",fontSize:"0.75rem"},["📅 "+n.datum]));
+    footer.appendChild(on(el("button",null,{background:dF[n.dringlichkeit],color:"white",border:"none",padding:"0.42rem 0.95rem",borderRadius:"8px",fontSize:"0.78rem",fontWeight:"bold"},["Helfen →"]),"click",function(){
+      set({kontakt:{name:n.titel,emoji:n.emoji,rasse:n.art,ort:n.ort+" ("+n.land+")",artFarbe:dF[n.dringlichkeit]}});
+    }));
+    body.appendChild(footer);
+    karte.appendChild(body);
+    grid.appendChild(karte);
+  });
+  if(gefiltert.length===0) wrap.appendChild(el("div",null,{textAlign:"center",padding:"3rem",color:"#7A6E5F"},["✅ Keine Notfälle für diesen Filter."]));
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){
+  var root=document.getElementById("app");
+  root.innerHTML="";
+  if(S.seite==="start"){ root.appendChild(renderStart()); return; }
+  var app=div("app",null,null);
+  app.appendChild(renderHeader());
+  var main=el("main",null,null,null);
+  if(S.seite==="vermittlung") main.appendChild(renderVermittlung());
+  else if(S.seite==="tierheime")  main.appendChild(renderTierheime());
+  else if(S.seite==="tierarten")  main.appendChild(renderTierarten());
+  else if(S.seite==="forum")      main.appendChild(renderForum());
+  else if(S.seite==="notfaelle")  main.appendChild(renderNotfaelle());
+  app.appendChild(main);
+  root.appendChild(app);
+}
+render();
+</script>
+</body>
+</html>
